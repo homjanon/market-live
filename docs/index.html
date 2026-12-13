@@ -116,7 +116,7 @@
   .p-xxfi .lead{flex:1}
   .lead{display:flex;flex-direction:column;justify-content:space-between}
   .gauge{display:flex;align-items:center;gap:30px;padding:6px 0 2px}
-  .gauge svg{width:296px;height:168px;flex:none}
+  .gauge svg{width:296px;height:auto;flex:none}
   .gside{flex:1;min-width:0}
   .badge{display:inline-block;background:#9c5c05;color:#fff;font-size:12px;font-weight:700;
     padding:4px 10px;letter-spacing:.02em}
@@ -182,7 +182,6 @@
   .fs .k{font-size:11.5px;color:var(--ink3)}
   .fs .v{font-size:20px;font-weight:700;letter-spacing:-.02em}
   .fs .d{font-size:12px;color:var(--ink2)}
-  .fstrip .src{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.04em}
 
   .warn{font-size:12.5px;color:var(--warn);border-top:1px solid var(--warn);border-bottom:1px solid var(--warn);
     padding:8px 0;margin-top:20px}
@@ -239,6 +238,13 @@
     .gside .lvl{margin-top:8px}
     .bars{gap:9px 18px}
     .adv{line-height:1.6}
+    /* 美股恐慌：三行同一网格，标签左 / 数值右 / 评级右，三行对齐 */
+    .fstrip{display:block;padding:9px 0 8px}
+    .fstrip .lb{display:block;padding:0 0 5px;letter-spacing:.1em}
+    .fs{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;
+      border-left:0;padding:3px 0}
+    .fs:first-of-type{padding-left:0}
+    .fs .v,.fs .d{text-align:right}
     /* 冰点 */
     .bei-top .vd{font-size:26px}
     .gate{gap:8px 12px;padding:7px 0 8px}
@@ -291,9 +297,7 @@
   <div id="degraded" class="warn" style="display:none"></div>
   <div id="content"></div>
 </div>
-<div class="foot">
-  数据源 东方财富 / 腾讯 / 新浪 / Yahoo / 蛋卷　·　XXFI 与 A股冰点为本机自算　·　GitHub Pages 为 30 分钟只读快照　·　仅供研究，非投资建议
-</div>
+<div class="foot">仅供研究，非投资建议</div>
 
 <div class="themeSw" id="themeSw" role="group" aria-label="主题">
   <span class="lab">主题</span>
@@ -493,14 +497,12 @@ function panelXXFI(x){
   return '<section class="panel p-xxfi">'+
     ph('小旭恐惧指数 XXFI','0–100 · 越高越恐惧')+
     '<div class="lead"><div class="gauge">'+
-      '<svg viewBox="0 0 220 124" aria-hidden="true">'+
+      '<svg viewBox="0 0 220 118" aria-hidden="true">'+
         '<path d="M18 110 A92 92 0 0 1 202 110" fill="none" stroke="var(--rule)" stroke-width="12" stroke-linecap="round"/>'+
         '<path d="M18 110 A92 92 0 0 1 202 110" fill="none" stroke="'+col+'" stroke-width="12" stroke-linecap="round"'+
           ' stroke-dasharray="'+ARC.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/>'+
         '<text x="110" y="98" text-anchor="middle" font-size="58" font-weight="700" fill="var(--ink)"'+
           ' letter-spacing="-2" font-family="inherit">'+x.XXFI+'</text>'+
-        '<text x="16" y="123" font-size="10" fill="var(--ink3)" font-family="inherit">0</text>'+
-        '<text x="204" y="123" font-size="10" fill="var(--ink3)" text-anchor="end" font-family="inherit">100</text>'+
       '</svg>'+
       '<div class="gside"><span class="badge '+sig[0]+'">'+(x.contrarian_signal||'—')+' · '+sig[1]+'</span>'+
         '<div class="lvl">'+x.level+'</div></div>'+
@@ -549,7 +551,7 @@ function panelFear(u){
   return '<div class="fstrip"><span class="lb">美股恐慌</span>'+items.map(function(it){
     return '<span class="fs"><span class="k">'+it[0]+'</span>'+
       '<span class="v n">'+it[1]+'</span><span class="d '+it[3]+'">'+it[2]+'</span></span>';
-  }).join('')+'<span class="src">Yahoo Finance / CNN</span></div>';
+  }).join('')+'</div>';
 }
 
 /* 表格：可切两栏 */
@@ -603,7 +605,8 @@ function panelUS(d){
       '<td class="n '+colorCls(o.chg)+'">'+fmtPct(o.chg)+'</td>'+
       '<td class="n '+colorCls(o.ytd)+'">'+fmtPct(o.ytd)+'</td></tr>';
   }).join('');
-  return '<section class="panel p-us">'+ph('美股','现货 Yahoo · 期货新浪')+splitRows(body)+'</section>';
+  return '<section class="panel p-us">'+
+    ph('美股',ORDER.filter(function(n){return by[n];}).length+' 项')+splitRows(body)+'</section>';
 }
 function panelComm(d){
   const cm=d.commodities||{}, idx=d.indices||{}, fx=idx['美元离岸人民币'];
