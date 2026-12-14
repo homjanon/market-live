@@ -115,11 +115,9 @@
   .ph .r{margin-left:auto;font-size:11.5px;color:var(--ink3)}
 
   /* ── XXFI 主面板（半圆仪表） ── */
-  .p-xxfi{grid-column:span 7;display:flex;flex-direction:column;align-self:stretch}
-  .p-xxfi .lead{flex:1}
-  .lead{display:flex;flex-direction:column;justify-content:space-between}
+  .p-xxfi{grid-column:span 6}
   .gauge{display:flex;align-items:center;gap:30px;padding:6px 0 2px}
-  .gauge svg{width:296px;height:auto;flex:none}
+  .gauge svg{width:clamp(280px,26vw,360px);height:auto;flex:none}
   .gside{flex:1;min-width:0}
   .badge{display:inline-block;background:#9c5c05;color:#fff;font-size:12px;font-weight:700;
     padding:4px 10px;letter-spacing:.02em}
@@ -129,14 +127,14 @@
   .bars{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px;margin:0}
   .brow{display:grid;grid-template-columns:52px 1fr 32px;align-items:center;gap:10px;font-size:12px}
   .brow .k{color:var(--ink3)}
-  .brow .trk{height:7px;border-radius:4px;background:var(--line2);position:relative;overflow:hidden}
+  .brow .trk{height:7px;border-radius:4px;background:var(--rule);position:relative;overflow:hidden}
   .brow .fil{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ink)}
   .brow .v{text-align:right}
   .adv{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule2);
-    padding-top:11px;margin-top:0;line-height:1.65}
+    padding-top:10px;margin-top:16px;line-height:1.65}
 
   /* ── 冰点：四维闸门 ── */
-  .p-bei{grid-column:span 5}
+  .p-bei{grid-column:span 6}
   .bei-top{display:flex;align-items:baseline;gap:14px;padding:2px 0 9px}
   .bei-top .vd{font-size:30px;font-weight:700;letter-spacing:-.02em}
   .bei-top .vf{font-size:11.5px;color:var(--ink3)}
@@ -148,17 +146,20 @@
   .gate .gi i.on{background:var(--down);border-color:var(--down)}
   .gate .gc{margin-left:auto;font-size:12.5px;font-weight:700}
   .dims{display:grid;gap:0}
-  .dim{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:9px 0;
+  /* 两行制：①「灯 D1 名称」＋当前值＋结论同排 ②阈值独占整行 */
+  .dim{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:3px 12px;padding:9px 0;
+    align-content:center;
     border-bottom:1px solid var(--rule2)}
   .dim:last-child{border-bottom:0}
-  .dim .hd{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+  .dim .hd{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
+    grid-column:1;grid-row:1}
   .dim .hd em{font-style:normal;font-size:11px;color:var(--ink3);letter-spacing:.06em;font-weight:400}
   .dim .mk{width:8px;height:8px;border:1.5px solid var(--ink3);flex:none}
   .dim .mk.ok{background:var(--down);border-color:var(--down)}
   .dim .mk.no{background:var(--up);border-color:var(--up)}
-  .dim .v{font-size:12px;color:var(--ink2);line-height:1.45;grid-column:1}
-  .dim .t{font-size:11px;color:var(--ink3);line-height:1.35;grid-column:1}
-  .dim .st{grid-column:2;grid-row:1/4;align-self:center;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+  .dim .v{font-size:12px;color:var(--ink2);line-height:1.45;grid-column:2;grid-row:1}
+  .dim .t{font-size:11px;color:var(--ink3);line-height:1.35;grid-column:1/3;grid-row:2}
+  .dim .st{grid-column:3;grid-row:1/3;align-self:center;font-size:11.5px;font-weight:700;letter-spacing:.04em}
   .st.ok{color:var(--down)} .st.no{color:var(--up)} .st.na{color:var(--ink3)}
 
   /* ── 表 ── */
@@ -254,6 +255,12 @@
     .gate .gc{margin-left:0;width:100%;text-align:right}
     td{font-size:13px}
     .dims{grid-template-columns:1fr}
+    /* 手机上宽度不够并排，退回三行制 */
+    .dim{grid-template-columns:1fr auto}
+    .dim .hd{grid-column:1;grid-row:1}
+    .dim .v{grid-column:1;grid-row:2}
+    .dim .t{grid-column:1;grid-row:3}
+    .dim .st{grid-column:2;grid-row:1/4}
     /* 自选弹层：单列 + 加大点按区 */
     .pk{width:100%;left:0;right:auto;padding:12px 13px 10px}
     .pk-items{grid-template-columns:1fr;gap:0}
