@@ -169,6 +169,8 @@
   th:first-child{text-align:left}
   td{font-size:13.5px;text-align:right;padding:7px 0;border-bottom:1px solid var(--rule2);white-space:nowrap}
   td:first-child{text-align:left;padding-right:10px}
+  /* 数字列之间必须有内距：否则品种名一长，列被压到内容宽度，+0.28% 与 +3.03% 会贴在一起 */
+  th+th,td+td{padding-left:13px}
   tr:last-child td{border-bottom:0}
   .up{color:var(--up);font-weight:600} .down{color:var(--down);font-weight:600} .flat{color:var(--ink3)}
   .tag{font-size:11px;color:var(--ink3);border:1px solid var(--rule);padding:0 4px;margin-left:6px}
@@ -419,6 +421,10 @@ function loadPulse(){
   return PULSE_DEFAULT.slice();
 }
 function savePulse(){ try{ localStorage.setItem('ml_pulse',JSON.stringify(pulseSel)); }catch(e){} }
+/* 显示别名：数据里的 name 是取数键（也是 worker 侧 YTD 基数的 KV 键），不能改；
+   只把「显示」改短，查表/自选仍用原名。新增别名在这里加一行即可。 */
+const LABEL={'美国红利指数ETF(SCHD)':'美国红利(SCHD)'};
+function disp(n){ return LABEL[n]||n; }
 function findInst(d,n){
   if(!d) return null;
   if(d.indices&&d.indices[n]) return d.indices[n];
@@ -431,7 +437,7 @@ function pulseHTML(d){
   return pulseSel.map(function(n){
     const o=findInst(d,n);
     if(!o) return '';
-    return '<div class="pu"><span class="nm">'+n+'</span>'+
+    return '<div class="pu"><span class="nm">'+disp(n)+'</span>'+
       '<span class="row"><span class="v n">'+fmtNum(o.price)+'</span>'+
       '<span class="n '+colorCls(o.chg)+'">'+fmtPct(o.chg)+'</span></span></div>';
   }).join('');
@@ -442,7 +448,7 @@ function buildPicker(){
     return '<div class="pk-g"><div class="pk-gl">'+g[0]+'</div><div class="pk-items">'+
       g[1].map(function(n){
         return '<label class="pk-i"><input type="checkbox" value="'+n+'"'+
-          (pulseSel.indexOf(n)>=0?' checked':'')+'>'+n+'</label>';
+          (pulseSel.indexOf(n)>=0?' checked':'')+'>'+disp(n)+'</label>';
       }).join('')+'</div></div>';
   }).join('');
   syncLimit();
@@ -568,7 +574,7 @@ function panelFear(u){
 function rowsOf(names,idx){
   return names.filter(function(n){return idx[n];}).map(function(n){
     const o=idx[n];
-    return '<tr><td>'+o.name+'</td><td class="n">'+fmtNum(o.price)+'</td>'+
+    return '<tr><td>'+disp(o.name)+'</td><td class="n">'+fmtNum(o.price)+'</td>'+
       '<td class="n '+colorCls(o.chg)+'">'+fmtPct(o.chg)+'</td>'+
       '<td class="n '+colorCls(o.ytd)+'">'+fmtPct(o.ytd)+'</td></tr>';
   }).join('');
@@ -609,8 +615,8 @@ function panelUS(d){
   const by={}; (d.us_quotes||[]).forEach(function(o){ if(o&&o.name) by[o.name]=o; });
   const body=ORDER.map(function(n){
     const o=by[n];
-    if(!o) return '<tr><td>'+n+'</td><td class="flat">—</td><td class="flat">—</td><td class="flat">—</td></tr>';
-    return '<tr><td>'+o.name+(o.source==='sina hf_'?'<span class="tag">期货</span>':'')+'</td>'+
+    if(!o) return '<tr><td>'+disp(n)+'</td><td class="flat">—</td><td class="flat">—</td><td class="flat">—</td></tr>';
+    return '<tr><td>'+disp(o.name)+(o.source==='sina hf_'?'<span class="tag">期货</span>':'')+'</td>'+
       '<td class="n">'+fmtNum(o.price)+'</td>'+
       '<td class="n '+colorCls(o.chg)+'">'+fmtPct(o.chg)+'</td>'+
       '<td class="n '+colorCls(o.ytd)+'">'+fmtPct(o.ytd)+'</td></tr>';
