@@ -205,20 +205,15 @@
   .themeSw button.on{background:var(--ink);color:var(--paper);font-weight:700}
 
   /* ── 窄屏回退（预览面板较窄时也不塌）── */
+  /* 流式两栏要等单栏宽到 644px（两张半宽表的最小宽度 307×2+30）才开，否则表会撑出面板 */
+  @media (max-width:1389px){ .flow{column-count:1} }
   @media (max-width:1120px){
     .wrap{padding:0 22px}
     .grid{gap:24px 24px}
-    .flow{column-count:1}
     .p-valu{grid-column:span 12}
   }
   @media (max-width:1000px){
     .p-xxfi,.p-bei{grid-column:span 12}
-  }
-  @media (max-width:980px){
-    /* 双栏表在中等宽度就并成一列：去掉第二张表重复表头，接缝补一条线 */
-    .tbl2{grid-template-columns:1fr;gap:0}
-    .tbl2 table+table tr:first-child{display:none}
-    .tbl2 table:first-child tr:last-child td{border-bottom:1px solid var(--rule2)}
   }
   @media (max-width:760px){
     body{padding:0 0 26px}
@@ -322,6 +317,9 @@
 const POLL_MS=30*60*1000, POLL_HM=[7*60+15,23*60+45], TX_HM=[9*60+30,16*60+15];
 const IS_GH=location.hostname.includes('github.io');
 const DEMO=!/^https?:/.test(location.protocol);
+/* 宽屏才把长表拆成两栏并排；≤980 直接出一整张表 —— 两张独立 table 的列宽各算各的，上下半不会对齐 */
+const NARROW_MQ=window.matchMedia('(max-width:980px)');
+function isNarrow(){ return NARROW_MQ.matches; }
 if(IS_GH){ const b=document.getElementById('refreshBtn'); if(b) b.style.display='none'; }
 
 function colorCls(v){ if(v==null||isNaN(v)) return 'flat'; return v>0?'up':v<0?'down':'flat'; }
@@ -583,7 +581,7 @@ function splitRows(rowsHTML){
   const trs=rowsHTML.match(/<tr>[\s\S]*?<\/tr>/g)||[];
   const head='<tr><th>名称</th><th>最新价</th><th>涨跌幅</th><th>年内</th></tr>';
   if(!trs.length) return '';
-  if(trs.length<8) return '<table>'+head+trs.join('')+'</table>';
+  if(trs.length<8||isNarrow()) return '<table>'+head+trs.join('')+'</table>';
   const mid=Math.ceil(trs.length/2);
   return '<div class="tbl2"><table>'+head+trs.slice(0,mid).join('')+'</table>'+
     '<table>'+head+trs.slice(mid).join('')+'</table></div>';
@@ -652,10 +650,12 @@ function panelValu(d){
   const mid=Math.ceil(trs.length/2);
   const head='<tr><th>指数</th><th>PE</th><th>分位</th><th>PB</th><th>股息率</th></tr>';
   const dt=(va['沪深300']&&va['沪深300'].date)||'—';
+  const tbl=isNarrow()
+    ? '<table>'+head+trs.join('')+'</table>'
+    : '<div class="tbl2"><table>'+head+trs.slice(0,mid).join('')+'</table>'+
+      '<table>'+head+trs.slice(mid).join('')+'</table></div>';
   return '<section class="panel p-valu">'+
-    ph('估值水位',vk.length+' 项 · '+dt,'蛋卷基金 · PE(TTM) 与十年分位')+
-    '<div class="tbl2"><table>'+head+trs.slice(0,mid).join('')+'</table>'+
-    '<table>'+head+trs.slice(mid).join('')+'</table></div></section>';
+    ph('估值水位',vk.length+' 项 · '+dt,'蛋卷基金 · PE(TTM) 与十年分位')+tbl+'</section>';
 }
 
 /* ---------- 主题切换 ---------- */
@@ -680,6 +680,11 @@ function panelValu(d){
   apply(window.__mlTheme||'auto');
 })();
 
+(function(){
+  function onMq(){ if(LAST) render(LAST); }
+  if(NARROW_MQ.addEventListener) NARROW_MQ.addEventListener('change',onMq);
+  else if(NARROW_MQ.addListener) NARROW_MQ.addListener(onMq);
+})();
 load();
 let timer=setInterval(function(){ if(inWindow()) load(); else setStatus(true); }, POLL_MS);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && inWindow()) load(); });
