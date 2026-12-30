@@ -403,7 +403,7 @@ function render(d){
 const PULSE_DEFAULT=['上证指数','创业板指','恒生指数','台湾加权','日经225','韩国KOSPI','德国DAX','标普500','纳斯达克100','半导体ETF'];
 const PULSE_MAX=12;
 const CATALOG=[
-  ['A股',['上证指数','深证成指','创业板指','沪深300','科创50','北证50','红利低波','红利低波50','30年国债ETF','十年国债ETF','富时A50期指']],
+  ['A股',['上证指数','深证成指','创业板指','沪深300','科创50','北证50','中证A50ETF','红利低波','红利低波50','30年国债ETF','十年国债ETF','富时A50期指']],
   ['港台',['恒生指数','恒生科技','恒生国企指数','台湾加权']],
   ['全球',['日经225','韩国KOSPI','德国DAX','欧洲斯托克600','法国CAC40','英国富时100','新加坡STI']],
   ['美股',['标普500','纳斯达克100','纳斯达克综合','道琼斯','美国红利指数ETF(SCHD)','半导体ETF','标普500期货','纳指100期货']],
@@ -595,7 +595,7 @@ function tablePanel(cls,title,count,names,idx,right){
 
 function panelAstock(d){
   const idx=d.indices||{};
-  const names=['上证指数','深证成指','创业板指','沪深300','科创50','北证50','红利低波','红利低波50','30年国债ETF','十年国债ETF','富时A50期指'];
+  const names=['上证指数','深证成指','创业板指','沪深300','科创50','北证50','中证A50ETF','红利低波','红利低波50','30年国债ETF','十年国债ETF','富时A50期指'];
   return tablePanel('p-astock','A股',names.filter(function(n){return idx[n];}).length+' 项',names,idx,'');
 }
 function panelHK(d){
